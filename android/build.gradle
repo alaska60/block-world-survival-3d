@@ -30,6 +30,8 @@ dependencies {
 }
 
 tasks.register('copyAndroidNatives', Copy) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
     from {
         configurations.natives.collect { zipTree(it) }
     }
