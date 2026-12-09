@@ -1,7 +1,6 @@
 package com.blockworld.survival;
 
 import android.os.Bundle;
-import android.widget.Toast;
 import android.util.Log;
 
 import com.badlogic.gdx.backends.android.AndroidApplication;
@@ -17,26 +16,32 @@ public class AndroidLauncher extends AndroidApplication {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        Thread.UncaughtExceptionHandler previousHandler =
+            Thread.getDefaultUncaughtExceptionHandler();
+
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
             try {
-                File logFile = new File(
-                    getExternalFilesDir(null),
-                    "crash-log.txt"
-                );
+                File directory = getExternalFilesDir(null);
 
-                PrintWriter writer = new PrintWriter(
-                    new FileWriter(logFile, true)
-                );
+                if (directory != null) {
+                    File logFile = new File(directory, "crash-log.txt");
 
-                writer.println("BLOCK WORLD SURVIVAL 3D CRASH");
-                writer.println("Thread: " + thread.getName());
-                error.printStackTrace(writer);
-                writer.close();
+                    PrintWriter writer = new PrintWriter(
+                        new FileWriter(logFile, true)
+                    );
 
-                Log.e("BlockWorldCrash", "App crashed", error);
+                    writer.println("BLOCK WORLD SURVIVAL 3D CRASH");
+                    writer.println("Thread: " + thread.getName());
+                    error.printStackTrace(writer);
+                    writer.close();
+                }
 
             } catch (Exception e) {
-                Log.e("BlockWorldCrash", "Could not save crash log", e);
+                Log.e("BlockWorldCrash", "Log save failed", e);
+            }
+
+            if (previousHandler != null) {
+                previousHandler.uncaughtException(thread, error);
             }
         });
 
