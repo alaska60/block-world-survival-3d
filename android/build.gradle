@@ -36,7 +36,7 @@ tasks.register('copyAndroidNatives', Copy) {
         configurations.natives.collect { zipTree(it) }
     }
 
-    include '**/*.so'
+    include '**/*/*.so'
 
     eachFile {
         if (path.startsWith('lib/')) {
